@@ -1,6 +1,15 @@
-import csv, glob, os
-REGION = {'HKG':'HK-best.txt','SIN':'SG-best.txt','NRT':'JP-best.txt','KIX':'JP-best.txt','HND':'JP-best.txt'}
-US = {'LAX','SJC','SEA','ORD','DFW','IAD','EWR','ATL','MIA','PHX','DEN','PDX','SLC','IAH','BOS','JFK'}
+import csv, glob
+def region_file(area, dc):
+    a = area.lower()
+    if 'hong kong' in a or dc == 'HKG':
+        return 'HK-best.txt'
+    if 'singapore' in a or dc == 'SIN':
+        return 'SG-best.txt'
+    if any(k in a for k in ('japan','tokyo','osaka')) or dc in ('NRT','KIX','HND'):
+        return 'JP-best.txt'
+    if any(k in a for k in ('united states','los angeles','san jose','seattle','chicago','dallas','ashburn','newark','atlanta','miami','phoenix','denver','portland','salt lake','houston','boston','new york')) or dc in ('LAX','SJC','SEA','ORD','DFW','IAD','EWR','ATL','MIA','PHX','DEN','PDX','SLC','IAH','BOS','JFK'):
+        return 'US-best.txt'
+    return None
 rows = []
 for src in glob.glob('*.csv'):
     with open(src, newline='', encoding='utf-8-sig') as f:
@@ -18,7 +27,7 @@ for src in glob.glob('*.csv'):
             remark = f"{dc}-{area.replace(' ','')}-{lat}ms"
             if speed:
                 remark += f"-{speed}MB/s"
-            rows.append((lat_f, dc, f"{ip}:{port}#{remark}"))
+            rows.append((lat_f, region_file(area, dc), f"{ip}:{port}#{remark}"))
 rows.sort(key=lambda x: x[0])
 seen, out = set(), []
 for _, _, line in rows:
@@ -29,8 +38,7 @@ for _, _, line in rows:
         break
 open('cfdata-ipport.txt','w',encoding='utf-8').write('\n'.join(out)+'\n')
 best = {}
-for _, dc, line in rows:
-    fn = REGION.get(dc) or ('US-best.txt' if dc in US else None)
+for _, fn, line in rows:
     if fn:
         best.setdefault(fn, [])
         if line.split('#')[0] not in [x.split('#')[0] for x in best[fn]] and len(best[fn]) < 20:
