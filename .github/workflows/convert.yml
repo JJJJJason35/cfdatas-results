@@ -1,0 +1,19 @@
+name: Convert CFData results
+on:
+  push:
+    paths: ['*.csv']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  convert:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 convert.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add cfdata-ipport.txt HK-best.txt SG-best.txt JP-best.txt US-best.txt 2>/dev/null || true
+          git diff --cached --quiet || git commit -m "Auto-convert CFData CSV to IP:port with remarks"
+          git push
