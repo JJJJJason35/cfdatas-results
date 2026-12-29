@@ -43,6 +43,7 @@ for _, fn, line in rows:
         best.setdefault(fn, [])
         if line.split('#')[0] not in [x.split('#')[0] for x in best[fn]] and len(best[fn]) < 20:
             best[fn].append(line)
-for fn, lines in best.items():
-    open(fn,'w',encoding='utf-8').write('\n'.join(lines)+'\n')
+for fn in ('HK-best.txt','SG-best.txt','JP-best.txt','US-best.txt'):
+    lines = best.get(fn, [])
+    open(fn,'w',encoding='utf-8').write('\n'.join(lines)+'\n' if lines else '')
 print(len(out), {k: len(v) for k,v in best.items()})
